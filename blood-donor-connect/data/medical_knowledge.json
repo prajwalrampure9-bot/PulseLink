@@ -1,0 +1,26 @@
+[
+  {
+    "id": "guide-abo-rh",
+    "title": "ABO & Rh Red Blood Cell Compatibility Rules",
+    "category": "Clinical Compatibility",
+    "content": "Red blood cell (RBC) compatibility depends on donor antigens and recipient antibodies. O- is the universal RBC donor and can donate to O-, O+, A-, A+, B-, B+, AB-, and AB+, though O- recipients can strictly receive only O- blood. O+ can donate to O+, A+, B+, and AB+. A- can donate to A-, A+, AB-, and AB+. A+ can donate to A+ and AB+. B- can donate to B-, B+, AB-, and AB+. B+ can donate to B+ and AB+. AB- can donate to AB- and AB+. AB+ is the universal RBC recipient and can receive from all 8 blood groups."
+  },
+  {
+    "id": "guide-cooldown",
+    "title": "Donor Eligibility & 56-Day Whole Blood Cooldown",
+    "category": "Donor Screening",
+    "content": "Standard whole-blood donation requires a minimum 56-day (8-week) cooldown interval between donations (many regional Indian blood banks recommend 90 days for repeated whole-blood donations). Donors must generally be aged 18 to 65 years, weigh at least 50 kg, have hemoglobin >= 12.5 g/dL, and be free of fever, active infection, or recent major surgery. Platelet apheresis donors may donate more frequently after medical clearance."
+  },
+  {
+    "id": "guide-critical-triage",
+    "title": "Emergency Hospital Triage & Donor Outreach Protocol",
+    "category": "Emergency Protocol",
+    "content": "For CRITICAL urgency requests (cardiac surgery, NICU neonatal transfusion, active hemorrhage), prioritize donors who: (1) match the exact blood group first, or compatible universal O- if exact match is unavailable; (2) have cleared the 56-day cooldown window; (3) are within the shortest travel distance (under 10 km preferred); and (4) are marked Available Now within current contact hours. Always call at least 2 backup compatible donors in case of screening deferral at the hospital blood bank."
+  },
+  {
+    "id": "guide-rare-groups",
+    "title": "Managing Rare Rh-Negative Blood Shortages (O-, A-, B-, AB-)",
+    "category": "Inventory & Scarcity",
+    "content": "Rh-negative blood groups (especially AB-, A-, B-, and O-) represent a small fraction of the donor pool. When an AB- patient needs urgent blood and local AB- donors are scarce, compatible Rh-negative alternatives include O-, A-, and B- red blood cells. When an O- patient needs blood (such as NICU infants), no substitute group is safe—only O- donors are compatible."
+  }
+]

@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseLink — Area Blood Donor &amp; Urgent Receiver Platform</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2.5C12 2.5 5.5 10.2 5.5 14.8a6.5 6.5 0 0 0 13 0C18.5 10.2 12 2.5 12 2.5Z" />
+            <path d="M9.5 15h5M12 12.5v5" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <h1>PulseLink</h1>
+          <p class="tagline">Live Location Blood Donor Detector, Urgent Receivers &amp; OpenRouter AI Triage</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="header-location-pill" class="location-pill" title="Current active location">
+          <span class="dot-live" aria-hidden="true"></span>
+          <span id="header-location-text">Detecting location...</span>
+        </div>
+        <button id="btn-detect-location" class="btn btn-outline" type="button">Re-Detect GPS</button>
+        <button id="btn-quick-register" class="btn btn-secondary" type="button">+ Register Donor</button>
+        <button id="btn-quick-request" class="btn btn-primary" type="button">+ Urgent Request</button>
+      </div>
+    </div>
+
+    <!-- Dedicated Multi-Interface Navigation Bar -->
+    <nav class="section-nav" aria-label="Application Interfaces">
+      <div class="container section-nav-inner">
+        <button class="nav-tab active" data-section="overview" type="button">
+          <span>Overview &amp; Radar</span>
+        </button>
+        <button class="nav-tab" data-section="detect" type="button">
+          <span>Area Detector</span>
+          <span id="nav-badge-areas" class="nav-badge">0</span>
+        </button>
+        <button class="nav-tab" data-section="donors" type="button">
+          <span>Blood Donors</span>
+          <span id="nav-badge-donors" class="nav-badge badge-emerald">0</span>
+        </button>
+        <button class="nav-tab" data-section="receivers" type="button">
+          <span>Urgent Receivers</span>
+          <span id="nav-badge-receivers" class="nav-badge badge-crimson">0</span>
+        </button>
+        <button class="nav-tab" data-section="triage" type="button">
+          <span>RAG Assistant &amp; OpenRouter</span>
+          <span id="nav-badge-ai" class="nav-badge badge-blue">RAG</span>
+        </button>
+        <button class="nav-tab" data-section="analyzer" type="button">
+          <span>Doc &amp; Image Analyzer</span>
+          <span class="nav-badge badge-emerald">Upload</span>
+        </button>
+        <button class="nav-tab" data-section="contribute" type="button">
+          <span>Register &amp; Request</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <!-- Persistent Shared Location & Search Bar -->
+    <section class="control-panel card" aria-label="Global Area & Radius Context">
+      <div class="control-grid">
+        <div class="field">
+          <label for="select-area">Active Area / GPS Hub</label>
+          <select id="select-area"></select>
+        </div>
+
+        <div class="field">
+          <label for="select-radius">Detection Radius</label>
+          <select id="select-radius">
+            <option value="5">Within 5 km</option>
+            <option value="10">Within 10 km</option>
+            <option value="25" selected>Within 25 km</option>
+            <option value="50">Within 50 km</option>
+            <option value="0">All Areas</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="select-blood-group">Blood Group Filter</label>
+          <select id="select-blood-group">
+            <option value="ALL">All Blood Groups</option>
+            <option value="O-">O-</option>
+            <option value="O+">O+</option>
+            <option value="A-">A-</option>
+            <option value="A+">A+</option>
+            <option value="B-">B-</option>
+            <option value="B+">B+</option>
+            <option value="AB-">AB-</option>
+            <option value="AB+">AB+</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="input-search">Search Name, Hospital, Pincode</label>
+          <input id="input-search" type="search" placeholder="e.g. Indiranagar, Manipal, 560038..." />
+        </div>
+
+        <div class="field toggle-field">
+          <label class="checkbox-label" for="chk-available-only">
+            <input id="chk-available-only" type="checkbox" checked />
+            <span>Available donors only</span>
+          </label>
+          <span id="location-status" class="status-note">Initializing location...</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- INTERFACE 1: OVERVIEW & RADAR                             -->
+    <!-- ========================================================= -->
+    <section id="view-overview" class="app-section" data-section-panel="overview">
+      <div class="overview-grid">
+        <div class="kpi-column">
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <span class="kpi-label">Available Donors in Area</span>
+              <strong id="kpi-available-donors" class="kpi-value text-emerald">0</strong>
+              <span id="kpi-total-donors-sub" class="kpi-sub">0 matching donors in range</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Urgent Receivers</span>
+              <strong id="kpi-urgent-receivers" class="kpi-value text-crimson">0</strong>
+              <span id="kpi-critical-sub" class="kpi-sub">0 critical priority</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Units Needed Now</span>
+              <strong id="kpi-units-needed" class="kpi-value text-amber">0</strong>
+              <span class="kpi-sub">Across open hospital requests</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Active Detection Zone</span>
+              <strong id="kpi-area-name" class="kpi-value">Detecting...</strong>
+              <span id="kpi-radius-sub" class="kpi-sub">25 km detection radius</span>
+            </article>
+          </div>
+
+          <div class="card quick-links-card">
+            <h3>Jump to Specialized Interface</h3>
+            <div class="quick-links-row">
+              <button class="btn btn-outline" type="button" data-goto-section="detect">Inspect Area Coverage</button>
+              <button class="btn btn-outline" type="button" data-goto-section="receivers">Manage Urgent Cases</button>
+              <button class="btn btn-outline" type="button" data-goto-section="donors">Browse Donor Directory</button>
+              <button class="btn btn-primary" type="button" data-goto-section="triage">Open AI Triage &amp; OpenRouter</button>
+            </div>
+          </div>
+        </div>
+
+        <article class="card radar-card" aria-label="Area Proximity Radar">
+          <div class="card-header">
+            <div>
+              <h2>Area Proximity Radar</h2>
+              <p class="muted-small">Click any donor or receiver pin to inspect details</p>
+            </div>
+            <div class="radar-legend">
+              <span><i class="legend-dot dot-donor"></i>Donor</span>
+              <span><i class="legend-dot dot-receiver"></i>Urgent Receiver</span>
+            </div>
+          </div>
+          <div class="radar-wrap">
+            <svg id="area-radar" viewBox="0 0 420 260" role="img" aria-label="Spatial proximity map of donors and urgent receivers"></svg>
+            <div id="radar-tooltip" class="radar-tooltip hidden"></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="boards-grid">
+        <article class="card snapshot-card">
+          <div class="card-header">
+            <div>
+              <h3>Top Urgent Receivers Nearby</h3>
+              <p class="muted-small">Highest priority patients in active range</p>
+            </div>
+            <button class="btn btn-sm btn-outline" type="button" data-goto-section="receivers">View All</button>
+          </div>
+          <div id="overview-receivers-preview" class="cards-stack"></div>
+        </article>
+
+        <article class="card snapshot-card">
+          <div class="card-header">
+            <div>
+              <h3>Closest Available Donors</h3>
+              <p class="muted-small">Ready to respond within active detection zone</p>
+            </div>
+            <button class="btn btn-sm btn-outline" type="button" data-goto-section="donors">View All</button>
+          </div>
+          <div id="overview-donors-preview" class="cards-stack"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- INTERFACE 2: AREA & LOCATION DETECTOR                     -->
+    <!-- ========================================================= -->
+    <section id="view-detect" class="app-section hidden" data-section-panel="detect">
+      <article class="card detector-hero">
+        <div class="detector-hero-text">
+          <h2>Live Location &amp; Area Donor Detector</h2>
+          <p id="gps-detail-readout" class="muted-small">Checking browser geolocation...</p>
+          <div id="gps-distance-banner" class="ai-notice hidden"></div>
+        </div>
+        <div class="detector-hero-actions">
+          <button id="btn-detect-location-page" class="btn btn-primary" type="button">Detect My Exact GPS Location</button>
+          <button id="btn-use-all-areas" class="btn btn-outline" type="button">Scan All Regions</button>
+        </div>
+      </article>
+
+      <article class="card location-search-card">
+        <form id="form-location-search" class="location-search-form">
+          <div class="field" style="flex:1">
+            <label for="input-location-search">Or Set Location Manually by City, Neighborhood, or Pincode</label>
+            <input id="input-location-search" type="text" placeholder="e.g. Ballari, Indiranagar, Hyderabad, 560038..." />
+          </div>
+          <button class="btn btn-secondary" type="submit">Find Location</button>
+        </form>
+        <div id="location-search-results" class="location-results hidden"></div>
+      </article>
+
+      <div class="section-heading">
+        <div>
+          <h3>Regional Hub Coverage Breakdown</h3>
+          <p class="muted-small">Click any area card to focus the Donor Directory, Urgent Receivers, and Radar on that neighborhood</p>
+        </div>
+      </div>
+      <div id="area-coverage-grid" class="area-grid"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- INTERFACE 3: BLOOD DONORS DIRECTORY                       -->
+    <!-- ========================================================= -->
+    <section id="view-donors" class="app-section hidden" data-section-panel="donors">
+      <div id="match-banner" class="match-banner hidden" role="status">
+        <div>
+          <strong id="match-banner-title">Matching donors</strong>
+          <p id="match-banner-subtitle"></p>
+        </div>
+        <button id="btn-clear-match" class="btn btn-sm btn-outline" type="button">Clear Match</button>
+      </div>
+
+      <div class="section-heading">
+        <div>
+          <h2>Available Blood Donors Directory</h2>
+          <p class="muted-small">Detailed donor profiles, cooldown eligibility, contact actions, and live availability toggles</p>
+        </div>
+        <div class="header-tools">
+          <span id="donors-count-pill" class="count-pill">0 donors</span>
+          <button class="btn btn-sm btn-secondary" type="button" data-goto-section="contribute">+ Register New Donor</button>
+        </div>
+      </div>
+
+      <div id="blood-pill-bar" class="blood-pill-bar" role="group" aria-label="Quick blood group filter">
+        <button class="filter-pill active" data-blood-pill="ALL" type="button">All Groups</button>
+        <button class="filter-pill" data-blood-pill="O-" type="button">O-</button>
+        <button class="filter-pill" data-blood-pill="O+" type="button">O+</button>
+        <button class="filter-pill" data-blood-pill="A-" type="button">A-</button>
+        <button class="filter-pill" data-blood-pill="A+" type="button">A+</button>
+        <button class="filter-pill" data-blood-pill="B-" type="button">B-</button>
+        <button class="filter-pill" data-blood-pill="B+" type="button">B+</button>
+        <button class="filter-pill" data-blood-pill="AB-" type="button">AB-</button>
+        <button class="filter-pill" data-blood-pill="AB+" type="button">AB+</button>
+      </div>
+
+      <div id="donors-list" class="cards-grid-2"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- INTERFACE 4: URGENT RECEIVERS & MATCHING                  -->
+    <!-- ========================================================= -->
+    <section id="view-receivers" class="app-section hidden" data-section-panel="receivers">
+      <div class="section-heading">
+        <div>
+          <h2>Urgent Receivers &amp; Hospital Requests</h2>
+          <p class="muted-small">Patients needing immediate blood transfusion, compatibility counts, and unit fulfillment tracking</p>
+        </div>
+        <div class="header-tools">
+          <select id="select-urgency" class="compact-select" aria-label="Filter by urgency">
+            <option value="ALL">All Urgencies</option>
+            <option value="CRITICAL">Critical Only</option>
+            <option value="HIGH">High Priority</option>
+            <option value="MODERATE">Moderate</option>
+          </select>
+          <label class="checkbox-label" for="chk-include-fulfilled">
+            <input id="chk-include-fulfilled" type="checkbox" />
+            <span>Show fulfilled</span>
+          </label>
+          <button class="btn btn-sm btn-primary" type="button" data-goto-section="contribute">+ Post Urgent Request</button>
+        </div>
+      </div>
+
+      <div id="receivers-list" class="cards-grid-2"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- INTERFACE 5: LANGCHAIN AI TRIAGE & OPENROUTER STUDIO      -->
+    <!-- ========================================================= -->
+    <section id="view-triage" class="app-section hidden" data-section-panel="triage">
+      <div class="triage-layout">
+        <!-- OpenRouter & AI Provider Settings Card -->
+        <article class="card ai-settings-card">
+          <div class="card-header">
+            <div>
+              <h2>OpenRouter &amp; AI Settings</h2>
+              <p class="muted-small">Configure your OpenRouter API key or switch open-source LangChain providers</p>
+            </div>
+            <span id="ai-provider-badge" class="pill pill-verified">Checking...</span>
+          </div>
+
+          <form id="form-ai-config" class="ai-config-form">
+            <div class="field">
+              <label for="ai-provider-select">LangChain AI Provider</label>
+              <select id="ai-provider-select" name="provider">
+                <option value="openrouter">OpenRouter (Recommended — Open-Source Models)</option>
+                <option value="ollama">Local Ollama</option>
+                <option value="huggingface">Hugging Face Inference API</option>
+                <option value="openai-compatible">Other OpenAI-Compatible URL (Groq / Together / vLLM)</option>
+              </select>
+            </div>
+
+            <div class="field" id="field-ai-baseurl">
+              <label for="ai-baseurl-input">API Base URL</label>
+              <input id="ai-baseurl-input" name="baseURL" placeholder="https://openrouter.ai/api/v1" />
+            </div>
+
+            <div class="field" id="field-ai-apikey">
+              <label for="ai-apikey-input">API Key (Stored locally in .env)</label>
+              <input id="ai-apikey-input" name="apiKey" type="password" placeholder="sk-or-v1-..." autocomplete="off" />
+              <span id="ai-key-status" class="muted-small">No key saved yet</span>
+            </div>
+
+            <div class="field">
+              <label for="ai-model-preset">Open-Source Model Preset</label>
+              <select id="ai-model-preset">
+                <option value="meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B Instruct (Free on OpenRouter)</option>
+                <option value="meta-llama/llama-3.1-8b-instruct:free">Llama 3.1 8B Instruct (Free on OpenRouter)</option>
+                <option value="mistralai/mistral-7b-instruct:free">Mistral 7B Instruct (Free on OpenRouter)</option>
+                <option value="google/gemma-2-9b-it:free">Gemma 2 9B IT (Free on OpenRouter)</option>
+                <option value="qwen/qwen-2.5-72b-instruct:free">Qwen 2.5 72B Instruct (Free on OpenRouter)</option>
+                <option value="custom">Custom Model ID...</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="ai-model-input">Model ID</label>
+              <input id="ai-model-input" name="model" value="meta-llama/llama-3.3-70b-instruct:free" required />
+            </div>
+
+            <button class="btn btn-primary" type="submit">Save OpenRouter / AI Settings</button>
+          </form>
+
+          <hr class="divider" />
+          <div class="rag-index-box">
+            <div class="card-header">
+              <div>
+                <h3>Vector Store Index</h3>
+                <p id="rag-index-summary" class="muted-small">Loading vector chunks...</p>
+              </div>
+              <button id="btn-rag-reindex" class="btn btn-sm btn-outline" type="button">Re-Index</button>
+            </div>
+            <div id="rag-index-breakdown" class="rag-breakdown"></div>
+          </div>
+        </article>
+
+        <!-- LangChain RAG Assistant & Knowledge Base Workspace -->
+        <div class="rag-main-stack">
+          <article class="card ai-panel">
+            <div class="ai-header">
+              <div>
+                <h2>LangChain RAG Assistant &amp; Clinical Triage</h2>
+                <p class="muted-small">Retrieves relevant donors, urgent receivers, and clinical guidelines from the vector store, then generates grounded answers with citations</p>
+              </div>
+            </div>
+
+            <div class="ai-controls-stack">
+              <div class="ai-target-row">
+                <div class="field" style="flex:1">
+                  <label for="select-ai-receiver">Focus on Specific Receiver (Optional)</label>
+                  <select id="select-ai-receiver">
+                    <option value="">All Open Urgent Receivers in Active Area</option>
+                  </select>
+                </div>
+                <div class="field" style="flex:2">
+                  <label for="input-ai-question">Ask RAG Question (Donors, Urgency, Guidelines, Hospitals)</label>
+                  <input id="input-ai-question" type="text" placeholder="e.g. Which O- donors can help Baby Zoya Khan and what are the cooldown rules?" />
+                </div>
+                <div class="field" style="justify-content:flex-end">
+                  <button id="btn-run-triage" class="btn btn-secondary" type="button">Ask RAG</button>
+                </div>
+              </div>
+
+              <div class="prompt-chips">
+                <button class="filter-pill" type="button" data-ai-prompt="Rank all urgent receivers in this area and recommend the exact donor outreach order.">Rank Critical Cases</button>
+                <button class="filter-pill" type="button" data-ai-prompt="Explain ABO and Rh compatibility rules for the current urgent receivers and identify any rare blood shortages.">Explain ABO/Rh Compatibility</button>
+                <button class="filter-pill" type="button" data-ai-prompt="Which available donors within the closest distance have cleared the 56-day donation cooldown?">Check Closest Eligible Donors</button>
+              </div>
+            </div>
+
+            <div id="ai-notice" class="ai-notice hidden"></div>
+            <div id="ai-ranking-chips" class="ai-ranking-chips hidden"></div>
+            <div id="ai-output" class="ai-output hidden"></div>
+
+            <div id="rag-sources-wrap" class="rag-sources-wrap hidden">
+              <div class="card-header">
+                <h3>Retrieved Vector Chunks &amp; Citations</h3>
+                <span id="rag-sources-count" class="count-pill">0 chunks</span>
+              </div>
+              <div id="rag-sources-list" class="rag-sources-list"></div>
+            </div>
+          </article>
+
+          <article class="card ai-panel">
+            <div class="card-header">
+              <div>
+                <h3>Knowledge Base &amp; Custom Document Ingestion</h3>
+                <p class="muted-small">Add hospital blood-bank SOPs, drive bulletins, or area notes to embed into the RAG vector store</p>
+              </div>
+              <select id="select-kb-filter" class="compact-select" aria-label="Filter knowledge base chunks">
+                <option value="all">All Chunks</option>
+                <option value="donor">Donors</option>
+                <option value="receiver">Receivers</option>
+                <option value="guideline">Clinical Guidelines</option>
+                <option value="area">Area Hubs</option>
+                <option value="custom">Custom Notes</option>
+              </select>
+            </div>
+
+            <form id="form-rag-doc" class="form-grid">
+              <div class="field">
+                <label for="rag-doc-title">Document / Bulletin Title *</label>
+                <input id="rag-doc-title" name="title" required placeholder="e.g. St. John's Blood Bank Weekend Timing" />
+              </div>
+              <div class="field">
+                <label for="rag-doc-category">Category</label>
+                <input id="rag-doc-category" name="category" value="Hospital SOP" placeholder="e.g. Blood Drive / Hospital SOP" />
+              </div>
+              <div class="field full-width">
+                <label for="rag-doc-content">Knowledge Content *</label>
+                <textarea id="rag-doc-content" name="content" rows="2" required placeholder="Paste hospital gate instructions, blood bank hours, camp details, or emergency protocol..."></textarea>
+              </div>
+              <div class="field full-width">
+                <button class="btn btn-outline" type="submit">+ Embed &amp; Add to Vector Store</button>
+              </div>
+            </form>
+
+            <div id="rag-kb-list" class="rag-kb-list"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- INTERFACE 6: DOCUMENT & IMAGE REQUIREMENT ANALYZER        -->
+    <!-- ========================================================= -->
+    <section id="view-analyzer" class="app-section hidden" data-section-panel="analyzer">
+      <div class="analyzer-layout">
+        <article class="card intake-card">
+          <div class="card-header">
+            <div>
+              <h2>Upload Document or Medical Image</h2>
+              <p class="muted-small">Upload a hospital blood requisition slip, lab report, prescription photo, PDF, DOCX, or text note. PulseLink determines the requirements and finds the most viable donors &amp; RAG guidance.</p>
+            </div>
+          </div>
+
+          <form id="form-analyze" class="ai-config-form">
+            <label id="analyzer-dropzone" class="dropzone" for="analyzer-file-input">
+              <input id="analyzer-file-input" type="file" accept=".pdf,.docx,.txt,.md,.csv,.json,.png,.jpg,.jpeg,.webp,.gif" hidden />
+              <strong>Click to choose a file or drag &amp; drop here</strong>
+              <span class="muted-small">Supports PDF, DOCX, TXT/CSV/MD/JSON, and PNG/JPG/WEBP images (up to 8 MB)</span>
+            </label>
+
+            <div id="analyzer-file-preview" class="file-preview hidden"></div>
+
+            <div class="field">
+              <label for="analyzer-user-note">Optional Instructions / Patient Context</label>
+              <textarea id="analyzer-user-note" rows="2" placeholder="e.g. Need urgent match near Manipal Hospital, check if any O- donor is eligible today..."></textarea>
+            </div>
+
+            <label class="checkbox-label">
+              <input id="analyzer-save-kb" type="checkbox" />
+              <span>Save extracted document details into RAG Knowledge Base</span>
+            </label>
+
+            <button id="btn-analyze-upload" class="btn btn-primary" type="submit">Analyze &amp; Find Viable Matches</button>
+          </form>
+        </article>
+
+        <div id="analyzer-results" class="rag-main-stack">
+          <article id="analyzer-empty" class="card empty-state">
+            <strong>No document or image analyzed yet.</strong>
+            <p>Upload a PDF, Word document, text slip, or medical image on the left to extract blood requirements, compatible donor groups, and ranked viable donors.</p>
+          </article>
+
+          <div id="analyzer-populated" class="rag-main-stack hidden">
+            <div id="analyzer-notice" class="ai-notice hidden"></div>
+
+            <article class="card ai-panel">
+              <div class="card-header">
+                <div>
+                  <h3>Determined Requirements</h3>
+                  <p id="analyzer-mode-sub" class="muted-small"></p>
+                </div>
+                <div class="card-actions-group">
+                  <button id="btn-analyzer-filter-donors" class="btn btn-sm btn-secondary" type="button">Open in Donor Directory</button>
+                  <button id="btn-analyzer-prefill-rx" class="btn btn-sm btn-primary" type="button">Pre-fill Urgent Request</button>
+                </div>
+              </div>
+              <div id="analyzer-req-grid" class="meta-grid"></div>
+              <div id="analyzer-constraints" class="rag-breakdown"></div>
+            </article>
+
+            <article class="card ai-panel">
+              <div class="card-header">
+                <div>
+                  <h3>Most Viable Blood Donors Found</h3>
+                  <p class="muted-small">Ranked by compatibility, 56-day cooldown clearance, and distance</p>
+                </div>
+                <span id="analyzer-viable-count" class="count-pill">0 viable</span>
+              </div>
+              <div id="analyzer-viable-donors" class="cards-grid-2"></div>
+            </article>
+
+            <article class="card ai-panel">
+              <div class="card-header">
+                <div>
+                  <h3>RAG Clinical Recommendation</h3>
+                  <p id="analyzer-rag-mode" class="muted-small"></p>
+                </div>
+              </div>
+              <div id="analyzer-recommendation" class="ai-output"></div>
+              <div id="analyzer-extracted-wrap" class="note-box hidden"></div>
+              <div id="analyzer-sources-list" class="rag-sources-list"></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- INTERFACE 7: REGISTER DONOR & POST URGENT REQUEST         -->
+    <!-- ========================================================= -->
+    <section id="view-contribute" class="app-section hidden" data-section-panel="contribute">
+      <div class="boards-grid">
+        <article class="card intake-card">
+          <div class="card-header">
+            <div>
+              <h2>Register as Blood Donor</h2>
+              <p class="muted-small">Join the area donor detector so nearby hospitals can reach you</p>
+            </div>
+            <button id="btn-donor-use-gps" class="btn btn-sm btn-outline" type="button">Use My GPS Area</button>
+          </div>
+          <form id="form-donor" class="form-grid">
+            <div class="field">
+              <label for="donor-name">Full Name *</label>
+              <input id="donor-name" name="name" required placeholder="e.g. Kavya Rao" />
+            </div>
+            <div class="field">
+              <label for="donor-blood">Blood Group *</label>
+              <select id="donor-blood" name="bloodGroup" required>
+                <option value="O-">O-</option>
+                <option value="O+" selected>O+</option>
+                <option value="A-">A-</option>
+                <option value="A+">A+</option>
+                <option value="B-">B-</option>
+                <option value="B+">B+</option>
+                <option value="AB-">AB-</option>
+                <option value="AB+">AB+</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="donor-phone">Phone Number *</label>
+              <input id="donor-phone" name="phone" required placeholder="+91 98450 00000" />
+            </div>
+            <div class="field">
+              <label for="donor-age">Age</label>
+              <input id="donor-age" name="age" type="number" min="18" max="65" value="27" />
+            </div>
+            <div class="field">
+              <label for="donor-area">Area *</label>
+              <select id="donor-area" name="areaId" required></select>
+            </div>
+            <div class="field">
+              <label for="donor-last-donated">Last Donated Date</label>
+              <input id="donor-last-donated" name="lastDonated" type="date" />
+            </div>
+            <div class="field full-width">
+              <label for="donor-hours">Preferred Contact Hours</label>
+              <input id="donor-hours" name="preferredHours" value="08:00 AM – 09:00 PM" />
+            </div>
+            <div class="field full-width">
+              <label for="donor-notes">Notes (Landmark / Travel Readiness)</label>
+              <textarea id="donor-notes" name="notes" rows="2" placeholder="e.g. Near metro station, available on short notice."></textarea>
+            </div>
+            <div class="field full-width">
+              <label class="checkbox-label">
+                <input type="checkbox" name="available" checked />
+                <span>Mark as currently available to donate</span>
+              </label>
+            </div>
+            <div class="field full-width">
+              <button type="submit" class="btn btn-secondary">Register Blood Donor</button>
+            </div>
+          </form>
+        </article>
+
+        <article class="card intake-card">
+          <div class="card-header">
+            <div>
+              <h2>Post Urgent Blood Request</h2>
+              <p class="muted-small">Broadcast an urgent receiver case and match nearby compatible donors</p>
+            </div>
+            <button id="btn-rx-use-gps" class="btn btn-sm btn-outline" type="button">Use My GPS Area</button>
+          </div>
+          <form id="form-receiver" class="form-grid">
+            <div class="field">
+              <label for="rx-patient">Patient Name *</label>
+              <input id="rx-patient" name="patientName" required placeholder="e.g. Mohan Kumar" />
+            </div>
+            <div class="field">
+              <label for="rx-blood">Required Blood Group *</label>
+              <select id="rx-blood" name="bloodGroup" required>
+                <option value="O-">O-</option>
+                <option value="O+">O+</option>
+                <option value="A-">A-</option>
+                <option value="A+" selected>A+</option>
+                <option value="B-">B-</option>
+                <option value="B+">B+</option>
+                <option value="AB-">AB-</option>
+                <option value="AB+">AB+</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="rx-urgency">Urgency Level *</label>
+              <select id="rx-urgency" name="urgency" required>
+                <option value="CRITICAL">CRITICAL (Immediate)</option>
+                <option value="HIGH">HIGH (Within 24 hrs)</option>
+                <option value="MODERATE">MODERATE (Scheduled)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="rx-units">Units Needed *</label>
+              <input id="rx-units" name="unitsNeeded" type="number" min="1" max="15" value="2" required />
+            </div>
+            <div class="field full-width">
+              <label for="rx-hospital">Hospital Name &amp; Ward *</label>
+              <input id="rx-hospital" name="hospital" required placeholder="e.g. Manipal Hospital, ICU Ward 3" />
+            </div>
+            <div class="field">
+              <label for="rx-area">Area *</label>
+              <select id="rx-area" name="areaId" required></select>
+            </div>
+            <div class="field">
+              <label for="rx-needed-by">Needed By</label>
+              <input id="rx-needed-by" name="neededBy" type="datetime-local" />
+            </div>
+            <div class="field">
+              <label for="rx-contact-name">Attendant / Contact Name</label>
+              <input id="rx-contact-name" name="contactName" placeholder="e.g. Priya (Spouse)" />
+            </div>
+            <div class="field">
+              <label for="rx-contact-phone">Contact Phone *</label>
+              <input id="rx-contact-phone" name="contactPhone" required placeholder="+91 98451 00000" />
+            </div>
+            <div class="field full-width">
+              <label for="rx-note">Medical / Case Note</label>
+              <textarea id="rx-note" name="medicalNote" rows="2" placeholder="Reason for urgency or blood bank instructions..."></textarea>
+            </div>
+            <div class="field full-width">
+              <button type="submit" class="btn btn-primary">Broadcast Urgent Request &amp; Match Donors</button>
+            </div>
+          </form>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Detail Modal (Donor or Receiver) -->
+  <dialog id="modal-detail" class="modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="detail-title">Details</h3>
+        <button type="button" class="icon-close" data-close-modal="modal-detail" aria-label="Close">&times;</button>
+      </div>
+      <div id="detail-body" class="detail-body"></div>
+      <div id="detail-footer" class="modal-footer"></div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
