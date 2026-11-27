@@ -133,6 +133,11 @@ function showToast(message) {
 }
 
 async function apiJson(url, options = {}) {
+  const staticFallback = window.PulseLinkStaticFallback;
+  if (staticFallback && staticFallback.isStaticHost()) {
+    return staticFallback.handleRequest(url, options);
+  }
+
   const res = await fetch(url, {
     headers: { 'Content-Type': 'application/json' },
     ...options,
@@ -142,6 +147,9 @@ async function apiJson(url, options = {}) {
   try {
     data = raw ? JSON.parse(raw) : {};
   } catch {
+    if (res.status === 404 && staticFallback) {
+      return staticFallback.handleRequest(url, options);
+    }
     if (res.status === 404) {
       throw new Error(
         `Endpoint ${url} returned 404 (${raw || 'Not Found'}). Restart "node server.js" so the latest backend routes are loaded.`

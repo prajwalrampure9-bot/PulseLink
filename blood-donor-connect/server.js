@@ -867,9 +867,11 @@ function createAppServer(options = {}) {
 
 if (require.main === module) {
   const PORT = Number(process.env.PORT) || 3456;
+  const HOST = process.env.HOST || '0.0.0.0';
   const server = createAppServer();
-  server.listen(PORT, '127.0.0.1', () => {
-    console.log(`PulseLink Blood Donor Finder running at http://127.0.0.1:${PORT}`);
+  server.listen(PORT, HOST, () => {
+    const displayHost = HOST === '0.0.0.0' ? '127.0.0.1' : HOST;
+    console.log(`PulseLink Blood Donor Finder running at http://${displayHost}:${PORT}`);
   });
 }
 
